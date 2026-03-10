@@ -1,5 +1,5 @@
 from copy import deepcopy
-from client.trainer import Trainer
+from clients.trainer import Trainer
 
 def run_federated(global_model, algorithm, clients_data, args, logger=None):
     trainer = Trainer(lr=args.lr)

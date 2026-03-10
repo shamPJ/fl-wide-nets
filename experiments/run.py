@@ -1,5 +1,6 @@
 import argparse
 
+from data.mnist_dirichlet import build_federated_dataloaders
 from models.factory import build_model
 from algorithms.fedavg import FedAvg
 from algorithms.fedprox import FedProx
@@ -14,9 +15,13 @@ def parse_args():
     parser.add_argument("--num_rounds", type=int, default=5)
     parser.add_argument("--num_clients", type=int, default=3)
 
+    # --- data ---
+    parser.add_argument("--alpha", type=float, default=0.1)
+
     # --- model ---
-    parser.add_argument("--model", type=str, default="widenet")
-    parser.add_argument("--width", type=int, default=256)
+    parser.add_argument("--model", type=str, default="fnn")
+    # parser.add_argument("--width", type=int, default=256)
+    parser.add_argument("--k", type=int, default=1, help="width scaling factor")
     parser.add_argument("--depth", type=int, default=2)
 
     # --- algorithm ---
@@ -27,6 +32,7 @@ def parse_args():
     # --- training ---
     parser.add_argument("--local_epochs", type=int, default=2)
     parser.add_argument("--lr", type=float, default=0.01)
+    parser.add_argument("--batch_size", type=int, default=32)
 
     return parser.parse_args()
 
@@ -46,18 +52,29 @@ def build_algorithm(args):
 def main():
     args = parse_args()
 
-    # Placeholder for client dataloaders
-    clients_data = [...]  # list of PyTorch DataLoader objects
+    train_loaders, test_loaders = build_federated_dataloaders(
+    num_clients=args.num_clients,
+    alpha=args.alpha,
+    batch_size=args.batch_size
+    ) # list of PyTorch DataLoader objects
+    # for i, (images, labels) in enumerate(train_loaders[0]):
+    #     print(type(images))
+    #     print(images.shape, labels.shape)
 
-    # Build model dynamically
+    train_features, _ = next(iter(train_loaders[0]))
+    _, n_channels, img_height, img_width = train_features.shape
+    n_features = img_height*img_width 
+
+    # Build model 
     global_model = build_model(args)
+    # print(global_model)
 
-    # Build algorithm based on argparse
-    algorithm = build_algorithm(args)
+    # Build algorithm
+    #algorithm = build_algorithm(args)
+    # print(algorithm)
 
     # Run federated learning
-    run_federated(global_model, algorithm, clients_data, args)
-
+    #run_federated(global_model, algorithm, clients_data, args)
 
 if __name__ == "__main__":
     main()

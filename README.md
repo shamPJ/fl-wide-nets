@@ -23,3 +23,4 @@ fl_wide_nets/
 │   └── run.py        # argparse entry point
 │
 └── data/
+    └── mnist_dirichlet.py        

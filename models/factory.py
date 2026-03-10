@@ -1,11 +1,39 @@
-import torch
-import torch.nn as nn
+from models.wide_net import WideNet
 
-class WideNet(nn.Module):
-    def __init__(self, input_dim, output_dim):
-        super(WideNet, self).__init__()
-        self.linear = nn.Linear(input_dim, output_dim)
+def build_model(args):
+    if args.model == "widenet":
+        return WideNet(
+            input_dim=100,
+            output_dim=10,
+            width=args.width,
+            depth=args.depth,
+        )
+    else:
+        raise ValueError(f"Unknown model: {args.model}")
     
-    def forward(self, x):
-        return self.linear(x)
- 
+def build_model(args, input_dim=None, in_channels=None, img_size=None):
+
+    if args.model == "fnn":
+        return FNN(
+            input_dim=input_dim,
+            width=args.width,
+            depth=args.depth,
+            num_classes=10
+        )
+
+    elif args.model == "cnn":
+        return CNN(
+            in_channels=in_channels,
+            num_classes=10
+        )
+
+    elif args.model == "widenet":
+        return WideNet(
+            input_dim=input_dim,
+            width=args.width,
+            depth=args.depth,
+            num_classes=10
+        )
+
+    else:
+        raise ValueError(f"Unknown model: {args.model}")
